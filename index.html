@@ -1,128 +1,182 @@
-<style>
-  /* 기존 스타일 유지 및 가독성 최적화 */
-  :root {
-    --color-background-primary: #ffffff;
-    --color-background-secondary: #f8f9fa;
-    --color-text-primary: #1a1a1a;
-    --color-text-secondary: #666666;
-    --color-text-tertiary: #999999;
-    --color-border-tertiary: #eeeeee;
-    --border-radius-md: 6px;
-    --border-radius-lg: 10px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: sans-serif; background: #f0f2f5; padding: 20px; }
-  .dash { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; shadow: 0 4px 6px rgba(0,0,0,0.1); }
-  .summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 2rem; }
-  .card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 15px; border: 1px solid #ebebeb; }
-  .card-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 5px; }
-  .card-value { font-size: 24px; font-weight: bold; color: var(--color-text-primary); }
-  .card-sub { font-size: 11px; color: var(--color-text-tertiary); margin-top: 4px; }
-  .section-title { font-size: 16px; font-weight: 600; margin-bottom: 15px; padding-left: 5px; border-left: 4px solid #378ADD; }
-  .table-wrap { overflow-x: auto; border: 1px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th { background: #fcfcfc; padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--color-border-tertiary); }
-  td { padding: 10px; border-bottom: 1px solid var(--color-border-tertiary); }
-  .bar-bg { background: #eee; border-radius: 4px; height: 8px; width: 80px; display: inline-block; vertical-align: middle; margin-right: 5px; }
-  .bar-fill { height: 100%; border-radius: 4px; }
-  .badge { padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; }
-  .badge-green { background: #e6f4ea; color: #1e7e34; }
-  .badge-red { background: #fce8e8; color: #c62828; }
-  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
-  .chart-card { border: 1px solid #eee; padding: 15px; border-radius: 10px; }
-</style>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP 발주 진행 현황 대시보드</title>
+    <style>
+        :root {
+            --color-background-primary: #ffffff;
+            --color-background-secondary: #f8f9fa;
+            --color-text-primary: #1a1a1a;
+            --color-text-secondary: #666666;
+            --color-border-tertiary: #eeeeee;
+            --border-radius-md: 6px;
+            --border-radius-lg: 10px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Pretendard', sans-serif; background: #f0f2f5; padding: 20px; color: var(--color-text-primary); }
+        .dash { max-width: 1200px; margin: 0 auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 2rem; }
+        .card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 20px; border: 1px solid #ebebeb; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-3px); }
+        .card-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 8px; font-weight: 500; }
+        .card-value { font-size: 26px; font-weight: 700; color: var(--color-text-primary); }
+        .card-sub { font-size: 12px; color: #888; margin-top: 6px; }
+        .section-title { font-size: 18px; font-weight: 700; margin-bottom: 15px; padding-left: 10px; border-left: 5px solid #378ADD; display: flex; justify-content: space-between; align-items: center; }
+        .table-wrap { overflow-x: auto; border: 1px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 30px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 800px; }
+        th { background: #fcfcfc; padding: 14px 12px; text-align: left; border-bottom: 2px solid var(--color-border-tertiary); color: #555; }
+        td { padding: 12px; border-bottom: 1px solid var(--color-border-tertiary); }
+        tr:last-child td { border-bottom: none; }
+        .bar-bg { background: #eee; border-radius: 10px; height: 10px; width: 100px; display: inline-block; vertical-align: middle; margin-right: 8px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 10px; transition: width 0.5s ease-in-out; }
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+        .badge-green { background: #e6f4ea; color: #1e7e34; }
+        .badge-red { background: #fce8e8; color: #c62828; }
+        .charts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 20px; }
+        .chart-card { border: 1px solid #eee; padding: 20px; border-radius: 12px; background: #fff; }
+        .chart-title { font-size: 14px; font-weight: 600; margin-bottom: 15px; color: #444; }
+    </style>
+</head>
+<body>
 
 <div class="dash">
-  <div class="summary-cards" id="summary">
+    <div class="summary-cards" id="summary">
+        <div class="card">데이터를 불러오는 중...</div>
     </div>
 
-  <div class="section-title">IP별 상세 현황 (Update 적용됨)</div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>IP</th>
-          <th>발주목표</th>
-          <th>진행완료</th>
-          <th>진행률</th>
-          <th>Annual 누적</th>
-          <th>목표 대비</th>
-          <th>Actual PRO%</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
-  </div>
+    <div class="section-title">
+        <span>IP별 상세 현황</span>
+        <span id="update-time" style="font-size: 12px; color: #999; font-weight: normal;"></span>
+    </div>
 
-  <div class="charts-row">
-    <div class="chart-card">
-      <div style="font-size:13px; margin-bottom:10px;">발주 목표 vs 진행완료 (Top 8)</div>
-      <canvas id="barChart" height="200"></canvas>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>IP</th>
+                    <th>발주목표</th>
+                    <th>진행완료</th>
+                    <th>진행률</th>
+                    <th>Annual 누적</th>
+                    <th>목표 대비</th>
+                    <th>Actual PRO%</th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
     </div>
-    <div class="chart-card">
-      <div style="font-size:13px; margin-bottom:10px;">Actual PRO% 분포</div>
-      <canvas id="proChart" height="200"></canvas>
+
+    <div class="charts-row">
+        <div class="chart-card">
+            <div class="chart-title">발주 목표 vs 진행완료 (Top 10)</div>
+            <div style="height:300px"><canvas id="barChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">IP별 Actual PRO% 현황</div>
+            <div style="height:300px"><canvas id="proChart"></canvas></div>
+        </div>
     </div>
-  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
 <script>
-// 업데이트된 데이터셋
-const data = [
-  { ip:'GD',     target:9814, done:4500,  annualPro:46, annualFit:39, vsGoal:7,   actualPro:114}, // 데이터 변경됨
-  { ip:'BT21',   target:8491, done:1178,  annualPro:14, annualFit:28, vsGoal:-14, actualPro:93 },
-  { ip:'IDLE',   target:466,  done:558,   annualPro:120,annualFit:0,  vsGoal:120, actualPro:102},
-  { ip:'JUG',    target:2444, done:491,   annualPro:20, annualFit:50, vsGoal:-30, actualPro:96 },
-  { ip:'NEW IP', target:4000, done:0,     annualPro:0,  annualFit:0,  vsGoal:0,   actualPro:18 }, // 데이터 변경됨
-  { ip:'ZB1',    target:1073, done:0,     annualPro:0,  annualFit:0,  vsGoal:0,   actualPro:123},
-  { ip:'minini', target:43,   done:19,    annualPro:43, annualFit:28, vsGoal:15,  actualPro:92 }
-];
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-Z2HBbWjuFxUpH-IAmnDPtKjEZnKrEvhYxer5QLkerCIJeOIIfpWig3Umb3MIux-kfZx0A210sgL6/pub?output=csv';
 
-function renderDash() {
-  const totalTarget = data.reduce((acc, cur) => acc + cur.target, 0);
-  const totalDone = data.reduce((acc, cur) => acc + cur.done, 0);
-  const totalRate = Math.round((totalDone / totalTarget) * 100);
+let barChart, proChart;
 
-  // 요약 카드 업데이트
-  document.getElementById('summary').innerHTML = `
-    <div class="card"><div class="card-label">총 발주 목표</div><div class="card-value">${totalTarget.toLocaleString()}</div><div class="card-sub">백만원</div></div>
-    <div class="card"><div class="card-label">진행완료</div><div class="card-value">${totalDone.toLocaleString()}</div><div class="card-sub">전체 대비 ${totalRate}%</div></div>
-    <div class="card"><div class="card-label">Annual 누적 PRO</div><div class="card-value" style="color:#1e7e34">31%</div><div class="card-sub">업데이트됨</div></div>
-    <div class="card"><div class="card-label">기준일</div><div class="card-value">2026-05-11</div><div class="card-sub">현재 시각 기준</div></div>
-  `;
+async function init() {
+    Papa.parse(SHEET_URL, {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+            const data = results.data.map(row => ({
+                ip: row['IP'] || 'Unknown',
+                target: parseInt((row['발주목표'] || '0').replace(/,/g, '')),
+                done: parseInt((row['진행완료'] || '0').replace(/,/g, '')),
+                annualPro: row['Annual 누적'] || '0%',
+                vsGoal: row['목표 대비'] || '0%',
+                actualPro: row['Actual PRO%'] || '0%'
+            })).filter(item => item.ip !== 'Unknown' && item.target > 0);
 
-  // 테이블 업데이트
-  document.getElementById('tbody').innerHTML = data.map(r => {
-    const pct = Math.round((r.done / r.target) * 100);
-    const badgeClass = r.vsGoal >= 0 ? 'badge-green' : 'badge-red';
-    return `<tr>
-      <td style="font-weight:bold">${r.ip}</td>
-      <td>${r.target.toLocaleString()}</td>
-      <td>${r.done.toLocaleString()}</td>
-      <td>
-        <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(pct, 100)}%; background:${pct>=100?'#28a745':'#007bff'}"></div></div>
-        ${pct}%
-      </td>
-      <td>${r.annualPro}%</td>
-      <td><span class="badge ${badgeClass}">${r.vsGoal}%</span></td>
-      <td style="font-weight:bold; color:#185FA5">${r.actualPro}%</td>
-    </tr>`;
-  }).join('');
-  
-  // 차트 생성 (기존 로직과 동일하되 데이터만 연동)
-  new Chart(document.getElementById('barChart'), {
-    type: 'bar',
-    data: {
-      labels: data.map(d => d.ip),
-      datasets: [
-        { label: '목표', data: data.map(d => d.target), backgroundColor: '#378ADD88' },
-        { label: '완료', data: data.map(d => d.done), backgroundColor: '#1D9E75' }
-      ]
-    },
-    options: { responsive: true, plugins: { legend: { display: false } } }
-  });
+            updateDashboard(data);
+        }
+    });
 }
 
-renderDash();
+function updateDashboard(data) {
+    const totalTarget = data.reduce((acc, cur) => acc + cur.target, 0);
+    const totalDone = data.reduce((acc, cur) => acc + cur.done, 0);
+    const totalRate = Math.round((totalDone / totalTarget) * 100);
+
+    // 요약 카드
+    document.getElementById('summary').innerHTML = `
+        <div class="card"><div class="card-label">총 발주 목표</div><div class="card-value">${totalTarget.toLocaleString()}</div><div class="card-sub">백만원</div></div>
+        <div class="card"><div class="card-label">총 진행완료</div><div class="card-value">${totalDone.toLocaleString()}</div><div class="card-sub">전체 대비 ${totalRate}%</div></div>
+        <div class="card"><div class="card-label">진행중인 IP 수</div><div class="card-value">${data.length}</div><div class="card-sub">Active 프로젝트</div></div>
+        <div class="card"><div class="card-label">상태</div><div class="card-value" style="color:#1e7e34">LIVE</div><div class="card-sub">시트 데이터 실시간 연결됨</div></div>
+    `;
+
+    document.getElementById('update-time').innerText = `최종 업데이트: ${new Date().toLocaleString()}`;
+
+    // 테이블
+    document.getElementById('tbody').innerHTML = data.map(r => {
+        const pct = Math.round((r.done / r.target) * 100);
+        const isMinus = r.vsGoal.includes('-');
+        const badgeClass = isMinus ? 'badge-red' : 'badge-green';
+        
+        return `<tr>
+            <td style="font-weight:700">${r.ip}</td>
+            <td>${r.target.toLocaleString()}</td>
+            <td>${r.done.toLocaleString()}</td>
+            <td>
+                <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(pct, 100)}%; background:${pct >= 100 ? '#28a745' : '#378ADD'}"></div></div>
+                <span style="font-weight:600">${pct}%</span>
+            </td>
+            <td>${r.annualPro}</td>
+            <td><span class="badge ${badgeClass}">${r.vsGoal}</span></td>
+            <td style="font-weight:700; color:#185FA5">${r.actualPro}</td>
+        </tr>`;
+    }).join('');
+
+    // 차트 업데이트
+    renderCharts(data);
+}
+
+function renderCharts(data) {
+    if(barChart) barChart.destroy();
+    if(proChart) proChart.destroy();
+
+    const top10 = [...data].sort((a,b) => b.target - a.target).slice(0, 10);
+
+    barChart = new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: top10.map(d => d.ip),
+            datasets: [
+                { label: '목표', data: top10.map(d => d.target), backgroundColor: '#378ADD88' },
+                { label: '완료', data: top10.map(d => d.done), backgroundColor: '#1D9E75' }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    const proData = [...data].sort((a,b) => parseFloat(b.actualPro) - parseFloat(a.actualPro)).slice(0, 10);
+    proChart = new Chart(document.getElementById('proChart'), {
+        type: 'bar',
+        data: {
+            labels: proData.map(d => d.ip),
+            datasets: [{ label: 'Actual PRO%', data: proData.map(d => parseFloat(d.actualPro)), backgroundColor: '#185FA5CC' }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+}
+
+init();
 </script>
+</body>
+</html>
